@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        SpendWise Reports Page
+        ------------------------------------------------------------
+        Detailed analytics and charts showing spending patterns,
+        income vs expenses, category breakdowns, and trends over time.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | SpendWise</title>
+
+    <style>
+        :root {
+            --bg: #10141a;
+            --panel: #1a2028;
+            --panel-2: #242b34;
+            --line: #3a4654;
+            --text: #f7fafc;
+            --muted: #aeb8c3;
+            --green: #2fb463;
+            --green-soft: rgba(47, 180, 99, 0.18);
+            --red: #d95b55;
+            --red-soft: rgba(217, 91, 85, 0.16);
+            --orange: #f1a05a;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            --radius: 8px;
+        }
+
+        body.light-mode {
+            --bg: #eef5f0;
+            --panel: #ffffff;
+            --panel-2: #f4f8f5;
+            --line: #d5ded8;
+            --text: #162019;
+            --muted: #627066;
+            --green-soft: rgba(47, 180, 99, 0.13);
+            --red-soft: rgba(217, 91, 85, 0.12);
+            --shadow: 0 18px 50px rgba(15, 77, 47, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 180, 99, 0.2), transparent 34rem),
+                var(--bg);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        .dashboard-shell {
+            display: grid;
+            grid-template-columns: 238px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 18px 14px;
+            background: linear-gradient(180deg, #145c38, #08351f);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 14px 0 45px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 4px;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius);
+            background: var(--green);
+            color: white;
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 7px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: var(--radius);
+            color: rgba(255, 255, 255, 0.82);
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateX(2px);
+        }
+
+        .nav-icon {
+            display: grid;
+            place-items: center;
+            width: 20px;
+            color: #bfe7ce;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .sidebar-card {
+            margin-top: auto;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.45;
+            font-size: 0.9rem;
+        }
+
+        .main {
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 64px;
+            padding: 0 22px;
+            background: linear-gradient(90deg, #123c27, #1c7443);
+            color: white;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-weight: 800;
+        }
+
+        .content {
+            padding: 22px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+            font-size: clamp(1.55rem, 3vw, 2.2rem);
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--green), #17814a);
+            color: white;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .summary-card,
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card {
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .summary-card strong {
+            display: block;
+            margin-top: 10px;
+            font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+            overflow-wrap: anywhere;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .panel {
+            padding: 16px;
+            box-shadow: none;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .panel-note {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .filter-bar label {
+            font-size: 0.9rem;
+            font-weight: 650;
+        }
+
+        .filter-bar select {
+            min-height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            margin: 16px 0;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            height: 240px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line);
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .bar-wrap {
+            flex: 1;
+            display: grid;
+            gap: 8px;
+            align-content: end;
+            min-width: 40px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .bar {
+            width: 100%;
+            min-height: 18px;
+            border-radius: 5px 5px 0 0;
+            background: linear-gradient(180deg, var(--green), rgba(47, 180, 99, 0.28));
+        }
+
+        .bar.expense {
+            background: linear-gradient(180deg, var(--red), rgba(217, 91, 85, 0.2));
+        }
+
+        .bar.income {
+            background: linear-gradient(180deg, var(--green), rgba(47, 180, 99, 0.28));
+        }
+
+        .pie-chart {
+            position: relative;
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pie-legend {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .trend-chart {
+            position: relative;
+            height: 240px;
+            border-top: 1px dashed var(--line);
+            border-bottom: 1px dashed var(--line);
+            background:
+                linear-gradient(to bottom, transparent 24%, rgba(255, 255, 255, 0.04) 25%, transparent 26%),
+                linear-gradient(to bottom, transparent 49%, rgba(255, 255, 255, 0.04) 50%, transparent 51%),
+                linear-gradient(to bottom, transparent 74%, rgba(255, 255, 255, 0.04) 75%, transparent 76%);
+            overflow: hidden;
+        }
+
+        .trend-line {
+            position: absolute;
+            inset: 20px 10px 28px;
+        }
+
+        .month-labels {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        .insights-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .insight-card {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .insight-card h4 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+        }
+
+        .insight-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .empty-state {
+            padding: 40px;
+            color: var(--muted);
+            text-align: center;
+            border: 1px dashed var(--line);
+            border-radius: var(--radius);
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                align-items: center;
+                overflow-x: auto;
+            }
+
+            .nav-list {
+                display: flex;
+                min-width: max-content;
+            }
+
+            .sidebar-card {
+                display: none;
+            }
+
+            .reports-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .content {
+                padding: 16px;
+            }
+
+            .topbar,
+            .page-heading {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-shell">
+        <aside class="sidebar" aria-label="Dashboard navigation">
+            <a class="brand" href="Home.html">
+                <span class="brand-mark">F</span>
+                <span>SpendWise</span>
+            </a>
+
+            <nav class="nav-list">
+                <a class="nav-link" href="Home.html"><span class="nav-icon">D</span>Dashboard</a>
+                <a class="nav-link" href="transaction.html"><span class="nav-icon">T</span>Transactions</a>
+                <a class="nav-link" href="budget.html"><span class="nav-icon">B</span>Budgets</a>
+                <a class="nav-link active" href="reports.html"><span class="nav-icon">R</span>Reports</a>
+                <a class="nav-link" href="goals.html"><span class="nav-icon">G</span>Goals</a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon">S</span>Settings</a>
+            </nav>
+
+            <div class="sidebar-card">
+                Analyze your spending patterns and financial trends over time.
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <h1>Reports</h1>
+                <div class="avatar" id="avatar">U</div>
+            </header>
+
+            <div class="content">
+                <section class="page-heading">
+                    <div>
+                        <h2>Financial Reports</h2>
+                        <p>Analyze your spending patterns, income trends, and financial insights.</p>
+                    </div>
+                </section>
+
+                <section class="filter-bar">
+                    <label for="timeRange">Time Range:</label>
+                    <select id="timeRange">
+                        <option value="last-6-months" selected>Last 6 Months</option>
+                        <option value="last-3-months">Last 3 Months</option>
+                        <option value="last-month">Last Month</option>
+                        <option value="this-year">This Year</option>
+                        <option value="all-time">All Time</option>
+                    </select>
+                </section>
+
+                <section class="summary-grid" aria-label="Reports summary">
+                    <article class="summary-card">
+                        <span>Total Income</span>
+                        <strong><span id="totalIncome">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Total Expenses</span>
+                        <strong><span id="totalExpenses">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Net Savings</span>
+                        <strong><span id="netSavings">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Avg. Monthly</span>
+                        <strong><span id="avgMonthly">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                </section>
+
+                <section class="reports-grid">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Income vs Expenses</h3>
+                            <span class="panel-note">Monthly comparison</span>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="bar-chart" id="incomeExpenseChart">
+                                <!-- Chart will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="month-labels">
+                            <span>Jan</span>
+                            <span>Feb</span>
+                            <span>Mar</span>
+                            <span>Apr</span>
+                            <span>May</span>
+                            <span>Jun</span>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Spending by Category</h3>
+                            <span class="panel-note">Expense breakdown</span>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="pie-chart" id="categoryChart">
+                                <div class="pie-legend" id="categoryLegend">
+                                    <!-- Legend will be populated by JavaScript -->
+                                </div>
+                                <!-- Simple bar representation since we can't do actual pie charts easily -->
+                                <div class="bar-chart" id="categoryBars">
+                                    <!-- Chart will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="reports-grid">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Spending Trend</h3>
+                            <span class="panel-note">Over time analysis</span>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="trend-chart">
+                                <div class="trend-line" id="trendLine">
+                                    <!-- SVG trend line will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="month-labels">
+                            <span>Jan</span>
+                            <span>Feb</span>
+                            <span>Mar</span>
+                            <span>Apr</span>
+                            <span>May</span>
+                            <span>Jun</span>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Financial Insights</h3>
+                            <span class="panel-note">Key observations</span>
+                        </div>
+
+                        <div class="insights-list" id="insightsList">
+                            <!-- Insights will be populated by JavaScript -->
+                        </div>
+                    </article>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /*
+            Shared app preferences.
+        */
+        const savedTheme = localStorage.getItem("spendwise-theme");
+        let currency = "FCFA";
+        let username = "User";
+
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+
+        /*
+            Data sources
+        */
+        let transactions = [];
+        let budgets = [];
+        let goals = [];
+
+        function applyUser(user) {
+            username = user.username || "User";
+            currency = user.currency || "FCFA";
+            document.body.classList.toggle("light-mode", user.theme === "light");
+            document.querySelector("#avatar").textContent = username.charAt(0).toUpperCase();
+            document.querySelectorAll(".currency-code").forEach((item) => {
+                item.textContent = currency;
+            });
+        }
+
+        async function apiRequest(action) {
+            const response = await fetch(`api.php?action=${action}`);
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return null;
+            }
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Database request failed.");
+            }
+
+            return data;
+        }
+
+        function applyData(data) {
+            applyUser(data.user);
+            transactions = data.transactions || [];
+            budgets = data.budgets || [];
+            goals = data.goals || [];
+            updateReports();
+        }
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString("en");
+        }
+
+        function getFilteredTransactions(timeRange) {
+            const now = new Date();
+            let startDate;
+
+            switch (timeRange) {
+                case "last-month":
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    break;
+                case "last-3-months":
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+                    break;
+                case "last-6-months":
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+                    break;
+                case "this-year":
+                    startDate = new Date(now.getFullYear(), 0, 1);
+                    break;
+                default:
+                    return transactions; // all-time
+            }
+
+            return transactions.filter(t => new Date(t.date) >= startDate);
+        }
+
+        function calculateSummaryStats(filteredTransactions) {
+            const income = filteredTransactions
+                .filter(t => t.type === "income")
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const expenses = filteredTransactions
+                .filter(t => t.type === "expense")
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const netSavings = income - expenses;
+
+            // Calculate average monthly (rough estimate)
+            const months = Math.max(1, new Set(filteredTransactions.map(t =>
+                `${new Date(t.date).getFullYear()}-${new Date(t.date).getMonth()}`
+            )).size);
+
+            const avgMonthly = netSavings / months;
+
+            return { income, expenses, netSavings, avgMonthly };
+        }
+
+        function renderSummaryCards(stats) {
+            document.querySelector("#totalIncome").textContent = formatMoney(stats.income);
+            document.querySelector("#totalExpenses").textContent = formatMoney(stats.expenses);
+            document.querySelector("#netSavings").textContent = formatMoney(stats.netSavings);
+            document.querySelector("#avgMonthly").textContent = formatMoney(stats.avgMonthly);
+        }
+
+        function renderIncomeExpenseChart(filteredTransactions) {
+            const chart = document.querySelector("#incomeExpenseChart");
+            chart.innerHTML = "";
+
+            // Group by month
+            const monthlyData = {};
+            filteredTransactions.forEach(t => {
+                const month = new Date(t.date).toLocaleDateString("en", { month: "short" });
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { income: 0, expense: 0 };
+                }
+                monthlyData[month][t.type] += Number(t.amount);
+            });
+
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+            const maxAmount = Math.max(...Object.values(monthlyData).flatMap(m => [m.income, m.expense])) || 1000;
+
+            months.forEach(month => {
+                const data = monthlyData[month] || { income: 0, expense: 0 };
+                const incomeHeight = (data.income / maxAmount) * 100;
+                const expenseHeight = (data.expense / maxAmount) * 100;
+
+                const barWrap = document.createElement("div");
+                barWrap.className = "bar-wrap";
+                barWrap.innerHTML = `
+                    <div class="bar income" style="height: ${incomeHeight}%"></div>
+                    <div class="bar expense" style="height: ${expenseHeight}%"></div>
+                    <span>${month}</span>
+                `;
+                chart.appendChild(barWrap);
+            });
+        }
+
+        function renderCategoryChart(filteredTransactions) {
+            const expenseTransactions = filteredTransactions.filter(t => t.type === "expense");
+            const categoryData = {};
+
+            expenseTransactions.forEach(t => {
+                categoryData[t.category] = (categoryData[t.category] || 0) + Number(t.amount);
+            });
+
+            const categories = Object.keys(categoryData).sort((a, b) => categoryData[b] - categoryData[a]);
+            const maxAmount = Math.max(...Object.values(categoryData)) || 1000;
+
+            const chart = document.querySelector("#categoryBars");
+            chart.innerHTML = "";
+
+            const colors = ["#2fb463", "#d95b55", "#f1a05a", "#627066", "#aeb8c3"];
+
+            categories.slice(0, 5).forEach((category, index) => {
+                const amount = categoryData[category];
+                const height = (amount / maxAmount) * 100;
+
+                const barWrap = document.createElement("div");
+                barWrap.className = "bar-wrap";
+                barWrap.innerHTML = `
+                    <div class="bar" style="height: ${height}%; background: linear-gradient(180deg, ${colors[index]}, ${colors[index]}80)"></div>
+                    <span>${category}</span>
+                `;
+                chart.appendChild(barWrap);
+            });
+
+            // Update legend
+            const legend = document.querySelector("#categoryLegend");
+            legend.innerHTML = "";
+            categories.slice(0, 5).forEach((category, index) => {
+                const item = document.createElement("div");
+                item.className = "legend-item";
+                item.innerHTML = `
+                    <div class="legend-color" style="background: ${colors[index]}"></div>
+                    <span>${category}</span>
+                `;
+                legend.appendChild(item);
+            });
+        }
+
+        function renderTrendChart(filteredTransactions) {
+            const trendLine = document.querySelector("#trendLine");
+
+            // Simple SVG trend line
+            const expenseTransactions = filteredTransactions
+                .filter(t => t.type === "expense")
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (expenseTransactions.length === 0) {
+                trendLine.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">No expense data</text>';
+                return;
+            }
+
+            // Create simple line chart
+            const points = expenseTransactions.map((t, i) => {
+                const x = (i / Math.max(expenseTransactions.length - 1, 1)) * 480 + 10;
+                const y = 150 - (Number(t.amount) / Math.max(...expenseTransactions.map(t => Number(t.amount)))) * 120;
+                return `${x},${y}`;
+            }).join(" ");
+
+            trendLine.innerHTML = `
+                <svg viewBox="0 0 500 170" role="img" aria-label="Spending trend">
+                    <polyline points="${points}" fill="none" stroke="#d95b55" stroke-width="3" />
+                    ${expenseTransactions.map((t, i) => {
+                const x = (i / Math.max(expenseTransactions.length - 1, 1)) * 480 + 10;
+                const y = 150 - (Number(t.amount) / Math.max(...expenseTransactions.map(t => Number(t.amount)))) * 120;
+                return `<circle cx="${x}" cy="${y}" r="4" fill="#d95b55" />`;
+            }).join("")}
+                </svg>
+            `;
+        }
+
+        function renderInsights(filteredTransactions, stats) {
+            const insights = document.querySelector("#insightsList");
+            insights.innerHTML = "";
+
+            const insightsData = [];
+
+            // Calculate insights
+            if (stats.expenses > stats.income) {
+                insightsData.push({
+                    title: "Spending Alert",
+                    text: `You're spending more than you earn. Consider reviewing your budget.`
+                });
+            }
+
+            const topCategory = Object.entries(
+                filteredTransactions
+                    .filter(t => t.type === "expense")
+                    .reduce((acc, t) => {
+                        acc[t.category] = (acc[t.category] || 0) + Number(t.amount);
+                        return acc;
+                    }, {})
+            ).sort(([, a], [, b]) => b - a)[0];
+
+            if (topCategory) {
+                insightsData.push({
+                    title: "Top Spending Category",
+                    text: `${topCategory[0]} accounts for ${formatMoney(topCategory[1])} ${currency} of your expenses.`
+                });
+            }
+
+            if (stats.avgMonthly > 0) {
+                insightsData.push({
+                    title: "Savings Rate",
+                    text: `You're saving an average of ${formatMoney(stats.avgMonthly)} ${currency} per month.`
+                });
+            }
+
+            if (insightsData.length === 0) {
+                insights.innerHTML = '<div class="empty-state">Add more transactions to see financial insights.</div>';
+                return;
+            }
+
+            insightsData.forEach(insight => {
+                const card = document.createElement("div");
+                card.className = "insight-card";
+                card.innerHTML = `
+                    <h4>${insight.title}</h4>
+                    <p>${insight.text}</p>
+                `;
+                insights.appendChild(card);
+            });
+        }
+
+        function updateReports() {
+            const timeRange = document.querySelector("#timeRange").value;
+            const filteredTransactions = getFilteredTransactions(timeRange);
+            const stats = calculateSummaryStats(filteredTransactions);
+
+            renderSummaryCards(stats);
+            renderIncomeExpenseChart(filteredTransactions);
+            renderCategoryChart(filteredTransactions);
+            renderTrendChart(filteredTransactions);
+            renderInsights(filteredTransactions, stats);
+        }
+
+        // Initial render
+        apiRequest("bootstrap")
+            .then((data) => {
+                if (data) applyData(data);
+            })
+            .catch(() => {
+                updateReports();
+            });
+
+        // Update on filter change
+        document.querySelector("#timeRange").addEventListener("change", updateReports);
+    </script>
+</body>
+
+</html>

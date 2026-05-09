@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        SpendWise Finance Tracker
+        ------------------------------------------------------------
+        This is the first dashboard/landing screen for your finance app.
+        It uses a dark background, green primary color, login/register
+        buttons, finance preview cards, feature cards, and a light mode
+        setting that we can later move into a full Settings page.
+        The sidebar is intentionally not shown here because this is the
+        public home page. The sidebar should appear after the user logs in.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise Finance Tracker</title>
+
+    <style>
+        /*
+            Theme colors
+            --------------------------------------------------------
+            The green values are the main brand colors. If you want the
+            app to look more like your reference image, this is the first
+            place to adjust colors.
+        */
+        :root {
+            --bg: #0d1117;
+            --panel: #1b222b;
+            --panel-2: #242c36;
+            --line: #3a4654;
+            --text: #f7fafc;
+            --muted: #aeb8c3;
+            --green: #2fb463;
+            --green-dark: #0d4a2d;
+            --green-deep: #07351f;
+            --green-soft: rgba(47, 180, 99, 0.18);
+            --orange: #f1a05a;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+            --radius: 8px;
+        }
+
+        /*
+            Light mode colors
+            --------------------------------------------------------
+            The button at the top adds .light-mode to the page body.
+            This proves the Settings idea is already started.
+        */
+        body.light-mode {
+            --bg: #eef5f0;
+            --panel: #ffffff;
+            --panel-2: #f4f8f5;
+            --line: #d5ded8;
+            --text: #162019;
+            --muted: #627066;
+            --green-soft: rgba(47, 180, 99, 0.13);
+            --shadow: 0 18px 50px rgba(15, 77, 47, 0.14);
+        }
+
+        /*
+            Global page reset
+            --------------------------------------------------------
+            This removes default spacing and makes sizing easier.
+        */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 180, 99, 0.22), transparent 34rem),
+                linear-gradient(135deg, var(--green-deep), var(--bg) 38%, #10131a);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        /*
+            Main layout
+            --------------------------------------------------------
+            This creates a public home page layout. The logged-in app can
+            have a sidebar later, but the home page stays open and clean.
+        */
+        .app {
+            min-height: 100vh;
+        }
+
+        /*
+            Brand
+            --------------------------------------------------------
+            The brand sits in the topbar on the public home page.
+        */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .brand-logo {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            background: var(--green);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.3);
+        }
+
+        /*
+            Main content
+            --------------------------------------------------------
+            This section holds the topbar, app explanation, dashboard
+            preview, and feature cards.
+        */
+        .main {
+            width: min(1240px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 28px 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 1.45rem;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /*
+            Buttons
+            --------------------------------------------------------
+            These are used for Login, Register, and the call-to-action
+            buttons in the dashboard intro.
+        */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-2);
+            color: var(--text);
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--green);
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--green), #17814a);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.24);
+        }
+
+        /*
+            Light mode setting button
+            --------------------------------------------------------
+            This is a small preview of the future Settings page.
+        */
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .toggle-track {
+            width: 42px;
+            height: 22px;
+            padding: 3px;
+            border-radius: 999px;
+            background: var(--green);
+        }
+
+        .toggle-dot {
+            display: block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.18s ease;
+        }
+
+        body.light-mode .toggle-dot {
+            transform: translateX(20px);
+        }
+
+        /*
+            Hero/dashboard intro
+            --------------------------------------------------------
+            The left side explains the app. The right side shows what
+            the user will see after logging in.
+        */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .intro,
+        .preview,
+        .feature-card,
+        .mini-card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            box-shadow: var(--shadow);
+        }
+
+        .intro {
+            padding: clamp(24px, 4vw, 42px);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 7px 10px;
+            border-radius: var(--radius);
+            background: var(--green-soft);
+            color: var(--green);
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+
+        .intro h2 {
+            margin: 0;
+            max-width: 760px;
+            font-size: clamp(2.35rem, 4.8vw, 4.8rem);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .intro p {
+            max-width: 650px;
+            margin: 20px 0 0;
+            color: var(--muted);
+            font-size: 1.08rem;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        /*
+            Quick value boxes
+            --------------------------------------------------------
+            These show simple numbers that make the page feel like a
+            real finance dashboard.
+        */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .quick-stat {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .quick-stat strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--green);
+            font-size: 1.25rem;
+        }
+
+        .quick-stat span {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        /*
+            Dashboard preview card
+            --------------------------------------------------------
+            This is the screenshot-friendly preview of the actual tracker.
+        */
+        .preview {
+            overflow: hidden;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+            background: linear-gradient(90deg, #123c27, #1c7443);
+            color: white;
+        }
+
+        .preview-header strong {
+            font-size: 1.05rem;
+        }
+
+        .status {
+            padding: 6px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 0.8rem;
+        }
+
+        .preview-body {
+            display: grid;
+            gap: 14px;
+            padding: 18px;
+        }
+
+        .money-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .money-card {
+            min-height: 104px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.035);
+            overflow: hidden;
+        }
+
+        .money-card span {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .money-card strong {
+            display: block;
+            margin-top: 12px;
+            font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+            font-weight: 650;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .widget-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 14px;
+        }
+
+        .mini-card {
+            padding: 16px;
+            box-shadow: none;
+        }
+
+        .mini-card h3 {
+            margin: 0 0 14px;
+            font-size: 1rem;
+        }
+
+        /*
+            Simple chart styles
+            --------------------------------------------------------
+            These bars are static for now. Later JavaScript can update
+            them from real transaction data.
+        */
+        .chart {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+            height: 155px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--line);
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .bar {
+            flex: 1;
+            min-width: 24px;
+            border-radius: 5px 5px 0 0;
+            background: linear-gradient(180deg, var(--green), rgba(47, 180, 99, 0.25));
+        }
+
+        .bar.orange {
+            background: linear-gradient(180deg, var(--orange), rgba(241, 160, 90, 0.2));
+        }
+
+        /*
+            Category progress bars
+            --------------------------------------------------------
+            These mimic budget/category usage from the reference app.
+        */
+        .category-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .category-row {
+            display: grid;
+            gap: 7px;
+        }
+
+        .category-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .progress {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--green);
+        }
+
+        /*
+            Feature section
+            --------------------------------------------------------
+            This explains the app before the user registers.
+        */
+        .features {
+            margin-top: 22px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: clamp(1.4rem, 2.6vw, 2rem);
+        }
+
+        .section-heading p {
+            max-width: 580px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .feature-card {
+            min-height: 178px;
+            padding: 18px;
+            box-shadow: none;
+        }
+
+        .feature-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 18px;
+            border-radius: var(--radius);
+            background: var(--green-soft);
+            color: var(--green);
+            font-weight: 900;
+        }
+
+        .feature-card h3 {
+            margin: 0 0 9px;
+            font-size: 1.02rem;
+        }
+
+        .feature-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.94rem;
+        }
+
+        /*
+            Bottom auth area
+            --------------------------------------------------------
+            This gives users another place to login/register after they
+            read the feature cards.
+        */
+        .auth-band {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: center;
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid rgba(47, 180, 99, 0.32);
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, rgba(47, 180, 99, 0.16), rgba(255, 255, 255, 0.035));
+        }
+
+        .auth-band h2 {
+            margin: 0 0 8px;
+            font-size: 1.25rem;
+        }
+
+        .auth-band p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        /*
+            Responsive styles
+            --------------------------------------------------------
+            These make the dashboard fit tablets and phones.
+        */
+        @media (max-width: 1100px) {
+
+            .hero-grid,
+            .feature-grid,
+            .auth-band {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .main {
+                padding: 18px;
+            }
+
+            .topbar,
+            .section-heading {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .money-grid,
+            .widget-grid,
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .intro h2 {
+                font-size: 2.35rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!--
+        App shell
+        ------------------------------------------------------------
+        This is the public home page. The sidebar will be added later
+        on the logged-in dashboard page only.
+    -->
+    <div class="app">
+        <!-- Main page content -->
+        <main class="main">
+            <!-- Topbar with login, register, and light mode setting -->
+            <header class="topbar">
+                <a href="#" class="brand">
+                    <span class="brand-logo">F</span>
+                    <span>SpendWise</span>
+                </a>
+
+                <div class="actions">
+                    <button class="theme-toggle" id="themeToggle" type="button">
+                        <span>Light mode</span>
+                        <span class="toggle-track" aria-hidden="true">
+                            <span class="toggle-dot"></span>
+                        </span>
+                    </button>
+
+                    <a href="login.html" class="btn">Login</a>
+                    <a href="register.html" class="btn btn-primary">Register</a>
+                </div>
+            </header>
+
+            <!-- First screen: app explanation and dashboard preview -->
+            <section class="hero-grid">
+                <!-- App explanation panel -->
+                <div class="intro">
+
+                    <h2>Understand your money before it disappears.</h2>
+                    <p>
+                        SpendWise helps you record income, track expenses, watch budgets,
+                        and turn monthly reports into clear decisions. Start simple, then
+                        grow into a complete personal finance tracker.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="register.html" id="register" class="btn btn-primary">Create free account</a>
+                        <a href="login.html" id="login" class="btn">Login to dashboard</a>
+                    </div>
+
+                    <!-- Quick numbers to make the page feel active -->
+                    <div class="quick-stats">
+                        <div class="quick-stat">
+                            <strong>1M FCFA</strong>
+                            <span>sample balance</span>
+                        </div>
+                        <div class="quick-stat">
+                            <strong>4</strong>
+                            <span>money tools</span>
+                        </div>
+                        <div class="quick-stat">
+                            <strong>24/7</strong>
+                            <span>spending view</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard preview panel -->
+                <div class="preview">
+                    <div class="preview-header">
+                        <strong>Good morning, User!</strong>
+                        <span class="status">Live preview</span>
+                    </div>
+
+                    <div class="preview-body">
+                        <!-- Main money cards -->
+                        <div class="money-grid">
+                            <article class="money-card">
+                                <span>Balance</span>
+                                <strong>250,000 FCFA</strong>
+                            </article>
+
+                            <article class="money-card">
+                                <span>Income this month</span>
+                                <strong>600,000 FCFA</strong>
+                            </article>
+
+                            <article class="money-card">
+                                <span>Expenses this month</span>
+                                <strong>350,000 FCFA</strong>
+                            </article>
+                        </div>
+
+                        <!-- Chart and category widgets -->
+                        <div class="widget-grid">
+                            <article class="mini-card">
+                                <h3>Spending Trend</h3>
+                                <div class="chart" aria-label="Spending trend chart">
+                                    <span class="bar" style="height: 44%"></span>
+                                    <span class="bar orange" style="height: 76%"></span>
+                                    <span class="bar" style="height: 52%"></span>
+                                    <span class="bar" style="height: 92%"></span>
+                                    <span class="bar orange" style="height: 64%"></span>
+                                    <span class="bar" style="height: 38%"></span>
+                                </div>
+                            </article>
+
+                            <article class="mini-card">
+                                <h3>Top Categories</h3>
+
+                                <div class="category-list">
+                                    <div class="category-row">
+                                        <div class="category-label">
+                                            <span>Groceries</span>
+                                            <span>72%</span>
+                                        </div>
+                                        <div class="progress"><span style="width: 72%"></span></div>
+                                    </div>
+
+                                    <div class="category-row">
+                                        <div class="category-label">
+                                            <span>Dining</span>
+                                            <span>48%</span>
+                                        </div>
+                                        <div class="progress"><span style="width: 48%"></span></div>
+                                    </div>
+
+                                    <div class="category-row">
+                                        <div class="category-label">
+                                            <span>Savings</span>
+                                            <span>86%</span>
+                                        </div>
+                                        <div class="progress"><span style="width: 86%"></span></div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feature cards explaining the app -->
+            <section class="features">
+                <div class="section-heading">
+                    <h2>Built for everyday money decisions.</h2>
+                    <p>
+                        The app will focus on income, expenses, budgets, reports,
+                        and goals with the same clean green dashboard style.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon">F</div>
+                        <h3>Income Management</h3>
+                        <p>Add salary, freelance work, dividends, and side projects with progress tracking.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">T</div>
+                        <h3>Transactions</h3>
+                        <p>Record income and expenses, organize by category, and keep notes for each entry.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">R</div>
+                        <h3>Reports</h3>
+                        <p>See monthly spending trends, top expense categories, and income sources.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">S</div>
+                        <h3>Settings</h3>
+                        <p>Switch between dark and light mode, then later manage profile preferences.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Bottom login/register area -->
+            <section class="auth-band">
+                <div>
+                    <h2>Ready to take control?</h2>
+                    <p>Create an account to save your finance data, or log in when authentication is connected.</p>
+                </div>
+
+                <div class="actions">
+                    <a href="login.html" class="btn">Login</a>
+                    <a href="register.html" class="btn btn-primary">Register</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /*
+            Light mode script
+            --------------------------------------------------------
+            This script changes the page theme and saves the choice in
+            the browser, so it stays light/dark after refreshing.
+        */
+        const themeToggle = document.querySelector("#themeToggle");
+        const savedTheme = localStorage.getItem("spendwise-theme");
+
+        // If the user selected light mode before, apply it again.
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+
+        // Toggle the theme when the setting button is clicked.
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("light-mode");
+
+            const currentTheme = document.body.classList.contains("light-mode") ? "light" : "dark";
+            localStorage.setItem("spendwise-theme", currentTheme);
+        });
+    </script>
+</body>
+
+</html>

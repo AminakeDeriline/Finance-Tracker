@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        SpendWise Logged-In Dashboard
+        ------------------------------------------------------------
+        This is the real home/dashboard page users see after logging in.
+        It uses the dark green sidebar style from the reference image and
+        includes Dashboard, Transactions, Budgets, Reports, Goals, Settings.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Dashboard | SpendWise</title>
+
+    <style>
+        /*
+            Theme variables
+            --------------------------------------------------------
+            The dashboard keeps green as the primary color and supports
+            Settings is a separate page, so this dashboard only links to it.
+        */
+        :root {
+            --bg: #10141a;
+            --panel: #1a2028;
+            --panel-2: #242b34;
+            --line: #3a4654;
+            --text: #f7fafc;
+            --muted: #aeb8c3;
+            --green: #2fb463;
+            --green-dark: #0e4b2d;
+            --green-deep: #07351f;
+            --green-soft: rgba(47, 180, 99, 0.18);
+            --red: #d95b55;
+            --orange: #f1a05a;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            --radius: 8px;
+        }
+
+        body.light-mode {
+            --bg: #eef5f0;
+            --panel: #ffffff;
+            --panel-2: #f4f8f5;
+            --line: #b8b8b8;
+            --text: #000000;
+            --muted: #3b3b3b;
+            --green-soft: rgba(47, 180, 99, 0.13);
+            --shadow: 0 18px 50px rgba(15, 77, 47, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 180, 99, 0.2), transparent 34rem),
+                var(--bg);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        /*
+            Dashboard shell
+            --------------------------------------------------------
+            The logged-in app has the sidebar. Public pages do not.
+        */
+        .dashboard-shell {
+            display: grid;
+            grid-template-columns: 238px 1fr;
+            min-height: 100vh;
+        }
+
+        /*
+            Sidebar
+            --------------------------------------------------------
+            This matches the reference idea: deep green, compact nav,
+            and active item highlight.
+        */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 18px 14px;
+            background: linear-gradient(180deg, #145c38, #08351f);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 14px 0 45px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 4px;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius);
+            background: var(--green);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.3);
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 7px;
+        }
+
+        .nav-link,
+        .settings-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 40px;
+            width: 100%;
+            padding: 0 12px;
+            border: 0;
+            border-radius: var(--radius);
+            background: transparent;
+            color: rgba(255, 255, 255, 0.82);
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .nav-link:hover,
+        .settings-button:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateX(2px);
+        }
+
+        .nav-icon {
+            display: grid;
+            place-items: center;
+            width: 20px;
+            height: 20px;
+            color: #bfe7ce;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .sidebar-card {
+            margin-top: auto;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.45;
+            font-size: 0.9rem;
+        }
+
+        /*
+            Main content
+            --------------------------------------------------------
+            Topbar plus dashboard widgets.
+        */
+        .main {
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 64px;
+            padding: 0 22px;
+            background: linear-gradient(90deg, #123c27, #1c7443);
+            color: white;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 650;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 0.95rem;
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-weight: 800;
+        }
+
+        .content {
+            padding: 22px;
+        }
+
+        .welcome-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .welcome-row h2 {
+            margin: 0 0 8px;
+            font-size: clamp(1.55rem, 3vw, 2.2rem);
+            line-height: 1.1;
+        }
+
+        .welcome-row p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--green), #17814a);
+            color: white;
+        }
+
+        /*
+            Stat cards
+            --------------------------------------------------------
+            Balance, income, and expenditure cards. Currency comes from
+            the user's saved registration preference.
+        */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card,
+        .panel,
+        .income-card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card {
+            min-height: 112px;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-top: 13px;
+            font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card small {
+            display: block;
+            margin-top: 8px;
+            color: var(--green);
+        }
+
+        /*
+            Dashboard grids
+            --------------------------------------------------------
+            The first row shows charts; the second row shows income
+            streams and quick transaction tools.
+        */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .panel {
+            padding: 16px;
+            box-shadow: none;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .panel-note {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .line-chart {
+            position: relative;
+            height: 230px;
+            border-top: 1px dashed var(--line);
+            border-bottom: 1px dashed var(--line);
+            background:
+                linear-gradient(to bottom, transparent 24%, rgba(255, 255, 255, 0.04) 25%, transparent 26%),
+                linear-gradient(to bottom, transparent 49%, rgba(255, 255, 255, 0.04) 50%, transparent 51%),
+                linear-gradient(to bottom, transparent 74%, rgba(255, 255, 255, 0.04) 75%, transparent 76%);
+            overflow: hidden;
+        }
+
+        .trend-line {
+            position: absolute;
+            inset: 20px 10px 28px;
+        }
+
+        .trend-line svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .month-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: end;
+            gap: 16px;
+            height: 230px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line);
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .bar-wrap {
+            flex: 1;
+            display: grid;
+            gap: 8px;
+            align-content: end;
+            min-width: 36px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .bar {
+            width: 100%;
+            min-height: 18px;
+            border-radius: 5px 5px 0 0;
+            background: linear-gradient(180deg, var(--green), rgba(47, 180, 99, 0.28));
+        }
+
+        .bar.orange {
+            background: linear-gradient(180deg, var(--orange), rgba(241, 160, 90, 0.22));
+        }
+
+        .bar.red {
+            background: linear-gradient(180deg, var(--red), rgba(217, 91, 85, 0.2));
+        }
+
+        /*
+            Income stream cards
+            --------------------------------------------------------
+            Similar to the income management panel in the reference.
+        */
+        .income-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .income-card {
+            padding: 14px;
+            box-shadow: none;
+        }
+
+        .income-card h4 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+        }
+
+        .income-card span {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .progress {
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .progress div {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--green);
+        }
+
+        .quick-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-like {
+            min-height: 42px;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--muted);
+        }
+
+        /*
+            Responsive behavior
+            --------------------------------------------------------
+            On smaller screens, the sidebar becomes a top horizontal nav.
+        */
+        @media (max-width: 1050px) {
+            .dashboard-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                align-items: center;
+                overflow-x: auto;
+            }
+
+            .nav-list {
+                display: flex;
+                min-width: max-content;
+            }
+
+            .sidebar-card,
+            .grid-2,
+            .income-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .content {
+                padding: 16px;
+            }
+
+            .topbar,
+            .welcome-row {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .stats-grid,
+            .quick-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-shell">
+        <!-- Logged-in sidebar navigation -->
+        <aside class="sidebar" aria-label="Dashboard navigation">
+            <a class="brand" href="Home.html">
+                <span class="brand-mark">F</span>
+                <span>SpendWise</span>
+            </a>
+
+            <nav class="nav-list">
+                <a class="nav-link active" href="#dashboard"><span class="nav-icon">D</span>Dashboard</a>
+                <a class="nav-link" href="transaction.html"><span class="nav-icon">T</span>Transactions</a>
+                <a class="nav-link" href="budget.html"><span class="nav-icon">B</span>Budgets</a>
+                <a class="nav-link" href="reports.html"><span class="nav-icon">R</span>Reports</a>
+                <a class="nav-link" href="goals.html"><span class="nav-icon">G</span>Goals</a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon">S</span>Settings</a>
+            </nav>
+
+            <div class="sidebar-card">
+                New accounts start at zero. Add income and expenses to build your dashboard.
+            </div>
+        </aside>
+
+        <!-- Main logged-in dashboard -->
+        <main class="main" id="dashboard">
+            <header class="topbar">
+                <h1>Dashboard</h1>
+                <div class="top-actions">
+                    <span id="todayText">Today</span>
+                    <span>Alerts</span>
+                    <div class="avatar" id="avatar">U</div>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="welcome-row">
+                    <div>
+                        <h2>Welcome, <span id="usernameText">User</span>!</h2>
+                        <p>Your account is ready. Add your first income or expense to begin tracking.</p>
+                    </div>
+                    <button class="btn btn-primary" type="button">Add Transaction</button>
+                </section>
+
+                <!-- Main dashboard numbers -->
+                <section class="stats-grid" aria-label="Finance summary">
+                    <article class="stat-card">
+                        <span>Balance</span>
+                        <strong><span id="dashboardBalance">0</span> <span class="currency-code">FCFA</span></strong>
+                        <small id="balanceNote">No transactions yet</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Total Income</span>
+                        <strong><span id="dashboardIncome">0</span> <span class="currency-code">FCFA</span></strong>
+                        <small id="incomeNote">Add income to update this</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>Total Expenditure</span>
+                        <strong><span id="dashboardExpenses">0</span> <span class="currency-code">FCFA</span></strong>
+                        <small id="expenseNote">Add expenses to update this</small>
+                    </article>
+                </section>
+
+                <!-- Charts row -->
+                <section class="grid-2" id="reports">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Spending Trend</h3>
+                            <span class="panel-note" id="trendNote">Waiting for transactions</span>
+                        </div>
+
+                        <div class="line-chart">
+                            <div class="trend-line">
+                                <svg viewBox="0 0 500 170" role="img" aria-label="Spending trend line chart">
+                                    <defs>
+                                        <linearGradient id="lineFill" x1="0" x2="0" y1="0" y2="1">
+                                            <stop offset="0%" stop-color="#2fb463" stop-opacity="0.45" />
+                                            <stop offset="100%" stop-color="#2fb463" stop-opacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path
+                                        d="M0 145 L70 145 L140 145 L210 145 L280 145 L350 145 L430 145 L500 145 L500 170 L0 170 Z"
+                                        fill="url(#lineFill)" />
+                                    <polyline points="0,145 70,145 140,145 210,145 280,145 350,145 430,145 500,145"
+                                        fill="none" stroke="#5ecf82" stroke-width="4" />
+                                    <g fill="#5ecf82">
+                                        <circle cx="0" cy="145" r="5" />
+                                        <circle cx="70" cy="145" r="5" />
+                                        <circle cx="140" cy="145" r="5" />
+                                        <circle cx="210" cy="145" r="5" />
+                                        <circle cx="280" cy="145" r="5" />
+                                        <circle cx="350" cy="145" r="5" />
+                                        <circle cx="430" cy="145" r="5" />
+                                        <circle cx="500" cy="145" r="5" />
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="month-row">
+                            <span>Jan</span>
+                            <span>Feb</span>
+                            <span>Mar</span>
+                            <span>Apr</span>
+                            <span>May</span>
+                            <span>Jun</span>
+                            <span>Now</span>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Spending by Category</h3>
+                            <span class="panel-note" id="categoryNote">No spending yet</span>
+                        </div>
+
+                        <div class="bar-chart">
+                            <div class="bar-wrap">
+                                <div class="bar" data-category-bar="Groceries" style="height: 0%"></div><span>Groceries</span>
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar" data-category-bar="Dining" style="height: 0%"></div><span>Dining</span>
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar orange" data-category-bar="Transport" style="height: 0%"></div><span>Transport</span>
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar red" data-category-bar="Shopping" style="height: 0%"></div><span>Shopping</span>
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar red" data-category-bar="Other" style="height: 0%"></div><span>Other</span>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Income and transactions row -->
+                <section class="grid-2">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Income Management</h3>
+                            <button class="btn btn-primary" type="button">Add Income Type</button>
+                        </div>
+
+                        <div class="income-grid">
+                            <article class="income-card">
+                                <h4>Main Salary</h4>
+                                <span>Progress 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                                <span>No entry yet</span>
+                            </article>
+
+                            <article class="income-card">
+                                <h4>Freelance</h4>
+                                <span>Progress 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                                <span>No entry yet</span>
+                            </article>
+
+                            <article class="income-card">
+                                <h4>Savings Goal</h4>
+                                <span>Progress 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                                <span>Create a target to begin</span>
+                            </article>
+                        </div>
+                    </article>
+
+                    <article class="panel" id="transactions">
+                        <div class="panel-header">
+                            <h3>Record Transaction</h3>
+                            <span class="panel-note">Quick add preview</span>
+                        </div>
+
+                        <div class="quick-form">
+                            <div class="input-like">Description</div>
+                            <div class="input-like">Amount</div>
+                            <div class="input-like">Category / Type</div>
+                            <div class="input-like">Account</div>
+                            <div class="input-like">Date</div>
+                            <div class="input-like">Tags / Notes</div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Budget and goals previews -->
+                <section class="grid-2">
+                    <article class="panel" id="budgets">
+                        <div class="panel-header">
+                            <h3>Budgets</h3>
+                            <span class="panel-note">Top budget categories</span>
+                        </div>
+
+                        <div class="income-grid">
+                            <article class="income-card">
+                                <h4>Food</h4>
+                                <span>Used 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                            </article>
+                            <article class="income-card">
+                                <h4>Transport</h4>
+                                <span>Used 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                            </article>
+                            <article class="income-card">
+                                <h4>Family</h4>
+                                <span>Used 0%</span>
+                                <div class="progress">
+                                    <div style="width: 0%"></div>
+                                </div>
+                            </article>
+                        </div>
+                    </article>
+
+                    <article class="panel" id="goals">
+                        <div class="panel-header">
+                            <h3>Goals</h3>
+                            <span class="panel-note">Savings progress</span>
+                        </div>
+
+                        <div class="income-card">
+                            <h4>Build Emergency Fund</h4>
+                            <span><span data-money="0">0</span> <span class="currency-code">FCFA</span> saved</span>
+                            <div class="progress">
+                                <div style="width: 0%"></div>
+                            </div>
+                            <span>0% complete</span>
+                        </div>
+                    </article>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /*
+            User preferences
+            --------------------------------------------------------
+            The database is the source of truth after login.
+        */
+        const savedTheme = localStorage.getItem("spendwise-theme");
+
+        if (window.location.search) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        const savedCurrency = "FCFA";
+        const savedUsername = "User";
+
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+
+        /*
+            Show saved username and currency throughout the dashboard.
+        */
+        document.querySelector("#usernameText").textContent = savedUsername;
+        document.querySelector("#avatar").textContent = savedUsername.charAt(0).toUpperCase();
+
+        document.querySelectorAll(".currency-code").forEach((currencyLabel) => {
+            currencyLabel.textContent = savedCurrency;
+        });
+
+        function formatMoney(value) {
+            return Number(value || 0).toLocaleString("en");
+        }
+
+        async function apiRequest(action) {
+            const response = await fetch(`api.php?action=${action}`);
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return null;
+            }
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Database request failed.");
+            }
+
+            return data;
+        }
+
+        function applyUser(user) {
+            const dbUsername = user.username || savedUsername;
+            const dbCurrency = user.currency || savedCurrency;
+            document.body.classList.toggle("light-mode", user.theme === "light");
+
+            document.querySelector("#usernameText").textContent = dbUsername;
+            document.querySelector("#avatar").textContent = dbUsername.charAt(0).toUpperCase();
+
+            document.querySelectorAll(".currency-code").forEach((currencyLabel) => {
+                currencyLabel.textContent = dbCurrency;
+            });
+        }
+
+        function renderDashboardTotals(transactions) {
+            const incomeTotal = transactions
+                .filter((item) => item.type === "income")
+                .reduce((total, item) => total + Number(item.amount || 0), 0);
+
+            const expenseTotal = transactions
+                .filter((item) => item.type === "expense")
+                .reduce((total, item) => total + Number(item.amount || 0), 0);
+
+            const balance = incomeTotal - expenseTotal;
+
+            document.querySelector("#dashboardBalance").textContent = formatMoney(balance);
+            document.querySelector("#dashboardIncome").textContent = formatMoney(incomeTotal);
+            document.querySelector("#dashboardExpenses").textContent = formatMoney(expenseTotal);
+
+            document.querySelector("#balanceNote").textContent = transactions.length
+                ? `${transactions.length} transaction${transactions.length === 1 ? "" : "s"} recorded`
+                : "No transactions yet";
+            document.querySelector("#incomeNote").textContent = incomeTotal > 0
+                ? "Income recorded"
+                : "Add income to update this";
+            document.querySelector("#expenseNote").textContent = expenseTotal > 0
+                ? "Expenses recorded"
+                : "Add expenses to update this";
+
+            renderCategoryBars(transactions);
+        }
+
+        function renderCategoryBars(transactions) {
+            const expenseTransactions = transactions.filter((item) => item.type === "expense");
+            const categoryTotals = {
+                Groceries: 0,
+                Dining: 0,
+                Transport: 0,
+                Shopping: 0,
+                Other: 0
+            };
+
+            expenseTransactions.forEach((item) => {
+                const category = categoryTotals[item.category] !== undefined ? item.category : "Other";
+                categoryTotals[category] += Number(item.amount || 0);
+            });
+
+            const maxCategoryTotal = Math.max(...Object.values(categoryTotals), 0);
+
+            document.querySelector("#trendNote").textContent = transactions.length
+                ? "Updated from saved transactions"
+                : "Waiting for transactions";
+            document.querySelector("#categoryNote").textContent = expenseTransactions.length
+                ? "Updated from expenses"
+                : "No spending yet";
+
+            document.querySelectorAll("[data-category-bar]").forEach((bar) => {
+                const category = bar.dataset.categoryBar;
+                const amount = categoryTotals[category] || 0;
+                const height = maxCategoryTotal > 0 ? Math.max((amount / maxCategoryTotal) * 100, 8) : 0;
+                bar.style.height = `${height}%`;
+            });
+        }
+
+        apiRequest("bootstrap")
+            .then((data) => {
+                if (!data) return;
+                applyUser(data.user);
+                renderDashboardTotals(data.transactions || []);
+            })
+            .catch(() => {
+                renderDashboardTotals([]);
+            });
+
+        /*
+            Simple date text in the green topbar.
+        */
+        const today = new Date();
+        document.querySelector("#todayText").textContent = today.toLocaleDateString("en", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+
+    </script>
+</body>
+
+</html>

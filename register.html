@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        SpendWise Registration Page
+        ------------------------------------------------------------
+        This page collects the account details needed before a user
+        enters the real finance tracker. The selected country and
+        currency are sent to register.php and saved in MySQL.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SpendWise</title>
+
+    <style>
+        /*
+            Theme variables
+            --------------------------------------------------------
+            The page uses the same dark green finance style as the home
+            page, with light mode values ready for the settings toggle.
+        */
+        :root {
+            --bg: #0d1117;
+            --panel: #1b222b;
+            --panel-2: #242c36;
+            --line: #3a4654;
+            --text: #f7fafc;
+            --muted: #aeb8c3;
+            --green: #2fb463;
+            --green-dark: #0d4a2d;
+            --green-deep: #07351f;
+            --green-soft: rgba(47, 180, 99, 0.18);
+            --danger: #ff7b72;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+            --radius: 8px;
+        }
+
+        /*
+            Light mode variables
+            --------------------------------------------------------
+            The button in the top right toggles this class on the body.
+        */
+        body.light-mode {
+            --bg: #eef5f0;
+            --panel: #ffffff;
+            --panel-2: #f4f8f5;
+            --line: #d5ded8;
+            --text: #162019;
+            --muted: #627066;
+            --green-soft: rgba(47, 180, 99, 0.13);
+            --shadow: 0 18px 50px rgba(15, 77, 47, 0.14);
+        }
+
+        /*
+            Base styles
+            --------------------------------------------------------
+            The page is centered and designed to be wide, not tall.
+        */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 180, 99, 0.23), transparent 34rem),
+                linear-gradient(135deg, var(--green-deep), var(--bg) 38%, #10131a);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        /*
+            Page wrapper
+            --------------------------------------------------------
+            A shorter vertical layout keeps the form from becoming too
+            tall, while the card itself stretches wider on desktop.
+        */
+        .page {
+            width: min(1180px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 26px 0;
+        }
+
+        /*
+            Topbar
+            --------------------------------------------------------
+            Brand, home link, login link, and light mode control.
+        */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .brand-logo {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            background: var(--green);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.3);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /*
+            Reusable buttons
+            --------------------------------------------------------
+            Used for Create Account, Login, and Home links.
+        */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-2);
+            color: var(--text);
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--green);
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--green), #17814a);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.24);
+        }
+
+        /*
+            Light mode control
+            --------------------------------------------------------
+            This matches the home page behavior and saves the choice.
+        */
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .toggle-track {
+            width: 42px;
+            height: 22px;
+            padding: 3px;
+            border-radius: 999px;
+            background: var(--green);
+        }
+
+        .toggle-dot {
+            display: block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.18s ease;
+        }
+
+        body.light-mode .toggle-dot {
+            transform: translateX(20px);
+        }
+
+        /*
+            Register card
+            --------------------------------------------------------
+            Wide two-column card: form inputs on the left, currency
+            preference explanation and preview on the right.
+        */
+        .register-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+            gap: 20px;
+            align-items: stretch;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .form-side {
+            padding: clamp(22px, 4vw, 34px);
+        }
+
+        .info-side {
+            padding: clamp(22px, 4vw, 34px);
+            background:
+                radial-gradient(circle at top right, rgba(47, 180, 99, 0.28), transparent 18rem),
+                linear-gradient(180deg, rgba(47, 180, 99, 0.14), rgba(255, 255, 255, 0.03));
+            border-left: 1px solid var(--line);
+        }
+
+        .tag {
+            display: inline-flex;
+            margin-bottom: 14px;
+            padding: 7px 10px;
+            border-radius: var(--radius);
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .lead {
+            max-width: 720px;
+            margin-bottom: 22px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /*
+            Form layout
+            --------------------------------------------------------
+            Inputs are arranged in two columns to make the page wider
+            and reduce the vertical height.
+        */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: var(--text);
+            font-size: 0.92rem;
+            font-weight: 650;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            outline: none;
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        select option {
+            color: #162019;
+            background: #ffffff;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 4px var(--green-soft);
+        }
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .message {
+            min-height: 22px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .message.error {
+            color: var(--danger);
+        }
+
+        .message.success {
+            color: var(--green);
+        }
+
+        /*
+            Currency preview panel
+            --------------------------------------------------------
+            Updates immediately when the user changes country.
+        */
+        .currency-card {
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid rgba(47, 180, 99, 0.32);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.045);
+        }
+
+        .currency-card span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .currency-card strong {
+            display: block;
+            margin-top: 8px;
+            color: var(--green);
+            font-size: clamp(1.8rem, 4vw, 3.2rem);
+            line-height: 1;
+        }
+
+        .preference-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .preference-item {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        /*
+            Responsive layout
+            --------------------------------------------------------
+            On smaller screens, the wide layout stacks cleanly.
+        */
+        @media (max-width: 900px) {
+
+            .register-card,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-side {
+                border-left: 0;
+                border-top: 1px solid var(--line);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .top-actions {
+                width: 100%;
+            }
+
+            .btn,
+            .theme-toggle {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <!-- Top navigation for the public registration page -->
+        <header class="topbar">
+            <a href="index.html" class="brand">
+                <span class="brand-logo">F</span>
+                <span>SpendWise</span>
+            </a>
+
+            <div class="top-actions">
+                <button class="theme-toggle" id="themeToggle" type="button">
+                    <span>Light mode</span>
+                    <span class="toggle-track" aria-hidden="true">
+                        <span class="toggle-dot"></span>
+                    </span>
+                </button>
+
+                <a href="index.html" class="btn">Home</a>
+                <a href="login.html" class="btn">Login</a>
+            </div>
+        </header>
+
+        <!-- Registration content -->
+        <main class="register-card">
+            <!-- Left side: user account form -->
+            <section class="form-side" aria-labelledby="registerTitle">
+                <span class="tag">Create your finance account</span>
+                <h1 id="registerTitle">Register for SpendWise.</h1>
+                <p class="lead">
+                    Choose your country so the app can remember your currency preference
+                    before you enter the real dashboard.
+                </p>
+
+                <form id="registerForm" action="register.php" method="POST">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="username">Username</label>
+                            <input id="username" name="username" type="text" placeholder="Enter username" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input id="email" name="email" type="email" placeholder="example@email.com" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="country">Country for currency preference</label>
+                            <select id="country" name="country" required>
+                                <!--
+                                    Country options are added with JavaScript below.
+                                    This keeps the HTML clean while still giving
+                                    users a real app-style country list with flags.
+                                -->
+                            </select>
+                        </div>
+                        <input type="hidden" id="currencyInput" name="currency" value="FCFA">
+                        <input type="hidden" id="countryNameInput" name="countryName" value="Cameroon">
+
+                        <div class="field">
+                            <label for="password">Password</label>
+                            <input id="password" name="password" type="password" placeholder="Create password" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirmPassword">Confirm password</label>
+                            <input id="confirmPassword" name="confirmPassword" type="password"
+                                placeholder="Repeat password" required>
+                        </div>
+                    </div>
+
+                    <p class="message" id="formMessage"></p>
+
+                    <div class="form-footer">
+                        <button class="btn btn-primary" type="submit">Create account</button>
+                        <a href="login.html" class="message">Already have an account? Login.</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right side: selected currency preview -->
+            <aside class="info-side" aria-label="Currency preference preview">
+                <span class="tag">Currency preference</span>
+                <h2>Your money will match your country.</h2>
+                <p class="lead">
+                    When the real dashboard is connected, this saved preference will
+                    control how balance, income, expenses, budgets, and reports display.
+                </p>
+
+                <div class="currency-card">
+                    <span>Selected currency</span>
+                    <strong id="currencyPreview">FCFA</strong>
+                </div>
+
+                <div class="preference-list">
+                    <div class="preference-item">Country saved as: <strong id="countryPreview">Cameroon</strong></div>
+                    <div class="preference-item">Dashboard values will use: <strong id="currencyText">FCFA</strong>
+                    </div>
+                    <div class="preference-item">Theme choice is saved for this browser.</div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        /*
+            Theme handling
+            --------------------------------------------------------
+            The same saved theme key is used on the home page and this
+            register page so the app feels consistent.
+        */
+        const themeToggle = document.querySelector("#themeToggle");
+        const savedTheme = localStorage.getItem("spendwise-theme");
+
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("light-mode");
+
+            const currentTheme = document.body.classList.contains("light-mode") ? "light" : "dark";
+            localStorage.setItem("spendwise-theme", currentTheme);
+        });
+
+        /*
+            Currency preference handling
+            --------------------------------------------------------
+            The country list is generated from ISO country codes. Each
+            option gets a flag emoji, country name, and currency code.
+            When the user selects a country, we save the country and
+            currency for the real dashboard to use later.
+        */
+        const countrySelect = document.querySelector("#country");
+        const currencyPreview = document.querySelector("#currencyPreview");
+        const countryPreview = document.querySelector("#countryPreview");
+        const currencyText = document.querySelector("#currencyText");
+        const registerForm = document.querySelector("#registerForm");
+        const formMessage = document.querySelector("#formMessage");
+
+        /*
+            Country and currency data
+            --------------------------------------------------------
+            This includes ISO regions commonly shown in country pickers,
+            including countries and territories. Cameroon is CM and uses
+            XAF, commonly shown locally as FCFA.
+        */
+        const regionCodes = [
+            "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ",
+            "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS",
+            "BT", "BV", "BW", "BY", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN",
+            "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE",
+            "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK", "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF",
+            "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM",
+            "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR", "IS", "IT", "JE", "JM",
+            "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC",
+            "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+            "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA",
+            "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG",
+            "PH", "PK", "PL", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW",
+            "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS",
+            "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO",
+            "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI",
+            "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"
+        ];
+
+        const currencyByRegion = {
+            AD: "EUR", AE: "AED", AF: "AFN", AG: "XCD", AI: "XCD", AL: "ALL", AM: "AMD", AO: "AOA", AQ: "USD",
+            AR: "ARS", AS: "USD", AT: "EUR", AU: "AUD", AW: "AWG", AX: "EUR", AZ: "AZN", BA: "BAM", BB: "BBD",
+            BD: "BDT", BE: "EUR", BF: "XOF", BG: "BGN", BH: "BHD", BI: "BIF", BJ: "XOF", BL: "EUR", BM: "BMD",
+            BN: "BND", BO: "BOB", BQ: "USD", BR: "BRL", BS: "BSD", BT: "BTN", BV: "NOK", BW: "BWP", BY: "BYN",
+            BZ: "BZD", CA: "CAD", CC: "AUD", CD: "CDF", CF: "XAF", CG: "XAF", CH: "CHF", CI: "XOF", CK: "NZD",
+            CL: "CLP", CM: "FCFA", CN: "CNY", CO: "COP", CR: "CRC", CU: "CUP", CV: "CVE", CW: "ANG", CX: "AUD",
+            CY: "EUR", CZ: "CZK", DE: "EUR", DJ: "DJF", DK: "DKK", DM: "XCD", DO: "DOP", DZ: "DZD", EC: "USD",
+            EE: "EUR", EG: "EGP", EH: "MAD", ER: "ERN", ES: "EUR", ET: "ETB", FI: "EUR", FJ: "FJD", FK: "FKP",
+            FM: "USD", FO: "DKK", FR: "EUR", GA: "XAF", GB: "GBP", GD: "XCD", GE: "GEL", GF: "EUR", GG: "GBP",
+            GH: "GHS", GI: "GIP", GL: "DKK", GM: "GMD", GN: "GNF", GP: "EUR", GQ: "XAF", GR: "EUR", GS: "GBP",
+            GT: "GTQ", GU: "USD", GW: "XOF", GY: "GYD", HK: "HKD", HM: "AUD", HN: "HNL", HR: "EUR", HT: "HTG",
+            HU: "HUF", ID: "IDR", IE: "EUR", IL: "ILS", IM: "GBP", IN: "INR", IO: "USD", IQ: "IQD", IR: "IRR",
+            IS: "ISK", IT: "EUR", JE: "GBP", JM: "JMD", JO: "JOD", JP: "JPY", KE: "KES", KG: "KGS", KH: "KHR",
+            KI: "AUD", KM: "KMF", KN: "XCD", KP: "KPW", KR: "KRW", KW: "KWD", KY: "KYD", KZ: "KZT", LA: "LAK",
+            LB: "LBP", LC: "XCD", LI: "CHF", LK: "LKR", LR: "LRD", LS: "LSL", LT: "EUR", LU: "EUR", LV: "EUR",
+            LY: "LYD", MA: "MAD", MC: "EUR", MD: "MDL", ME: "EUR", MF: "EUR", MG: "MGA", MH: "USD", MK: "MKD",
+            ML: "XOF", MM: "MMK", MN: "MNT", MO: "MOP", MP: "USD", MQ: "EUR", MR: "MRU", MS: "XCD", MT: "EUR",
+            MU: "MUR", MV: "MVR", MW: "MWK", MX: "MXN", MY: "MYR", MZ: "MZN", NA: "NAD", NC: "XPF", NE: "XOF",
+            NF: "AUD", NG: "NGN", NI: "NIO", NL: "EUR", NO: "NOK", NP: "NPR", NR: "AUD", NU: "NZD", NZ: "NZD",
+            OM: "OMR", PA: "PAB", PE: "PEN", PF: "XPF", PG: "PGK", PH: "PHP", PK: "PKR", PL: "PLN", PM: "EUR",
+            PN: "NZD", PR: "USD", PS: "ILS", PT: "EUR", PW: "USD", PY: "PYG", QA: "QAR", RE: "EUR", RO: "RON",
+            RS: "RSD", RU: "RUB", RW: "RWF", SA: "SAR", SB: "SBD", SC: "SCR", SD: "SDG", SE: "SEK", SG: "SGD",
+            SH: "SHP", SI: "EUR", SJ: "NOK", SK: "EUR", SL: "SLE", SM: "EUR", SN: "XOF", SO: "SOS", SR: "SRD",
+            SS: "SSP", ST: "STN", SV: "USD", SX: "ANG", SY: "SYP", SZ: "SZL", TC: "USD", TD: "XAF", TF: "EUR",
+            TG: "XOF", TH: "THB", TJ: "TJS", TK: "NZD", TL: "USD", TM: "TMT", TN: "TND", TO: "TOP", TR: "TRY",
+            TT: "TTD", TV: "AUD", TW: "TWD", TZ: "TZS", UA: "UAH", UG: "UGX", UM: "USD", US: "USD", UY: "UYU",
+            UZ: "UZS", VA: "EUR", VC: "XCD", VE: "VES", VG: "USD", VI: "USD", VN: "VND", VU: "VUV", WF: "XPF",
+            WS: "WST", YE: "YER", YT: "EUR", ZA: "ZAR", ZM: "ZMW", ZW: "ZWL"
+        };
+
+        const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+        function getFlagEmoji(regionCode) {
+            return regionCode
+                .toUpperCase()
+                .replace(/./g, (letter) => String.fromCodePoint(127397 + letter.charCodeAt(0)));
+        }
+
+        function getCountryName(regionCode) {
+            return countryNames.of(regionCode) || regionCode;
+        }
+
+        function buildCountryOptions() {
+            const countries = regionCodes
+                .map((code) => ({
+                    code,
+                    name: getCountryName(code),
+                    currency: currencyByRegion[code] || "USD"
+                }))
+                .sort((first, second) => first.name.localeCompare(second.name));
+
+            countrySelect.innerHTML = "";
+
+            countries.forEach((country) => {
+                const option = document.createElement("option");
+                option.value = country.code;
+                option.dataset.country = country.name;
+                option.dataset.currency = country.currency;
+                option.textContent = `${getFlagEmoji(country.code)} ${country.name} - ${country.currency}`;
+                countrySelect.appendChild(option);
+            });
+        }
+
+        function getSelectedCurrency() {
+            const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            return selectedOption.dataset.currency;
+        }
+
+        function getSelectedCountryName() {
+            const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            return selectedOption.dataset.country;
+        }
+
+        function updateCurrencyPreview() {
+            const country = getSelectedCountryName();
+            const currency = getSelectedCurrency();
+
+            countryPreview.textContent = country;
+            currencyPreview.textContent = currency;
+            currencyText.textContent = currency;
+
+        }
+
+        /*
+            Cameroon stays the default for FCFA.
+        */
+        buildCountryOptions();
+        countrySelect.value = "CM";
+        updateCurrencyPreview();
+        countrySelect.addEventListener("change", updateCurrencyPreview);
+
+        /*
+            Simple front-end registration behavior
+            --------------------------------------------------------
+            This validates the password fields and sends the selected
+            country/currency to register.php for database storage.
+        */
+        registerForm.addEventListener("submit", (event) => {
+            const username = document.querySelector("#username").value.trim();
+            const email = document.querySelector("#email").value.trim();
+            const password = document.querySelector("#password").value;
+            const confirmPassword = document.querySelector("#confirmPassword").value;
+            const currency = getSelectedCurrency();
+
+            formMessage.className = "message";
+            document.querySelector("#currencyInput").value = currency;
+            document.querySelector("#countryNameInput").value = getSelectedCountryName();
+
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                formMessage.textContent = "Passwords do not match.";
+                formMessage.classList.add("error");
+                return;
+            }
+        });
+    </script>
+</body>
+
+</html>

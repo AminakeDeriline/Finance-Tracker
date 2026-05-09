@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--
+        SpendWise Transactions Page
+        ------------------------------------------------------------
+        Users can add income sources, then record income or expense
+        transactions. Financial records are saved in MySQL per user.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | SpendWise</title>
+
+    <style>
+        :root {
+            --bg: #10141a;
+            --panel: #1a2028;
+            --panel-2: #242b34;
+            --line: #3a4654;
+            --text: #f7fafc;
+            --muted: #aeb8c3;
+            --green: #2fb463;
+            --green-deep: #07351f;
+            --green-soft: rgba(47, 180, 99, 0.18);
+            --red: #d95b55;
+            --red-soft: rgba(217, 91, 85, 0.16);
+            --orange: #f1a05a;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            --radius: 8px;
+        }
+
+        body.light-mode {
+            --bg: #eef5f0;
+            --panel: #ffffff;
+            --panel-2: #f4f8f5;
+            --line: #d5ded8;
+            --text: #162019;
+            --muted: #627066;
+            --green-soft: rgba(47, 180, 99, 0.13);
+            --red-soft: rgba(217, 91, 85, 0.12);
+            --shadow: 0 18px 50px rgba(15, 77, 47, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 180, 99, 0.2), transparent 34rem),
+                var(--bg);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        /*
+            App shell with the logged-in sidebar.
+        */
+        .dashboard-shell {
+            display: grid;
+            grid-template-columns: 238px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 18px 14px;
+            background: linear-gradient(180deg, #145c38, #08351f);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 14px 0 45px rgba(0, 0, 0, 0.22);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 4px;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius);
+            background: var(--green);
+            color: white;
+            box-shadow: 0 12px 28px rgba(47, 180, 99, 0.3);
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 7px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: var(--radius);
+            color: rgba(255, 255, 255, 0.82);
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateX(2px);
+        }
+
+        .nav-icon {
+            display: grid;
+            place-items: center;
+            width: 20px;
+            height: 20px;
+            color: #bfe7ce;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .sidebar-card {
+            margin-top: auto;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.45;
+            font-size: 0.9rem;
+        }
+
+        .main {
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 64px;
+            padding: 0 22px;
+            background: linear-gradient(90deg, #123c27, #1c7443);
+            color: white;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 650;
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-weight: 800;
+        }
+
+        .content {
+            padding: 22px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+            font-size: clamp(1.55rem, 3vw, 2.2rem);
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--green), #17814a);
+            color: white;
+        }
+
+        .btn-danger {
+            border-color: transparent;
+            background: var(--red);
+            color: white;
+        }
+
+        /*
+            Summary cards for the transaction page.
+        */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .summary-card,
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card {
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .summary-card strong {
+            display: block;
+            margin-top: 10px;
+            font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+            overflow-wrap: anywhere;
+        }
+
+        /*
+            Main workspace: forms on the left, income sources on the right.
+        */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+            gap: 14px;
+            align-items: start;
+        }
+
+        .panel {
+            padding: 16px;
+            box-shadow: none;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .panel-note {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 650;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            outline: none;
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 76px;
+            padding-top: 10px;
+            resize: vertical;
+        }
+
+        select option {
+            color: #162019;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 4px var(--green-soft);
+        }
+
+        .type-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .type-tab {
+            min-height: 42px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .type-tab.active-income {
+            border-color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .type-tab.active-expense {
+            border-color: var(--red);
+            background: var(--red-soft);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .message {
+            min-height: 22px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .message.success {
+            color: var(--green);
+        }
+
+        .message.error {
+            color: var(--red);
+        }
+
+        /*
+            Income source cards.
+        */
+        .source-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .source-card {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .source-card strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .source-card span {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        /*
+            Transaction table.
+        */
+        .history-panel {
+            margin-top: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 650;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 0 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 750;
+        }
+
+        .pill.income {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .pill.expense {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .empty-state {
+            padding: 22px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                align-items: center;
+                overflow-x: auto;
+            }
+
+            .nav-list {
+                display: flex;
+                min-width: max-content;
+            }
+
+            .sidebar-card {
+                display: none;
+            }
+
+            .workspace-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .content {
+                padding: 16px;
+            }
+
+            .topbar,
+            .page-heading,
+            .form-actions {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-shell">
+        <!-- Sidebar shared with the logged-in dashboard. -->
+        <aside class="sidebar" aria-label="Dashboard navigation">
+            <a class="brand" href="Home.html">
+                <span class="brand-mark">F</span>
+                <span>SpendWise</span>
+            </a>
+
+            <nav class="nav-list">
+                <a class="nav-link" href="Home.html"><span class="nav-icon">D</span>Dashboard</a>
+                <a class="nav-link active" href="transaction.html"><span class="nav-icon">T</span>Transactions</a>
+                <a class="nav-link" href="budget.html"><span class="nav-icon">B</span>Budgets</a>
+                <a class="nav-link" href="reports.html"><span class="nav-icon">R</span>Reports</a>
+                <a class="nav-link" href="goals.html"><span class="nav-icon">G</span>Goals</a>
+                <a class="nav-link" href="settings.html"><span class="nav-icon">S</span>Settings</a>
+            </nav>
+
+            <div class="sidebar-card">
+                Add income sources first, then record money moving in or out.
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <h1>Transactions</h1>
+                <div class="avatar" id="avatar">U</div>
+            </header>
+
+            <div class="content">
+                <section class="page-heading">
+                    <div>
+                        <h2>Record Transactions</h2>
+                        <p>Add income, expenses, source types, accounts, descriptions, and notes.</p>
+                    </div>
+                    <button class="btn btn-primary" id="clearFormButton" type="button">New Entry</button>
+                </section>
+
+                <!-- Transaction totals calculated from saved transactions. -->
+                <section class="summary-grid" aria-label="Transaction summary">
+                    <article class="summary-card">
+                        <span>Total Income</span>
+                        <strong><span id="incomeTotal">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Total Expenses</span>
+                        <strong><span id="expenseTotal">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Net Balance</span>
+                        <strong><span id="netTotal">0</span> <span class="currency-code">FCFA</span></strong>
+                    </article>
+                    <article class="summary-card">
+                        <span>Transactions</span>
+                        <strong id="transactionCount">0</strong>
+                    </article>
+                </section>
+
+                <section class="workspace-grid">
+                    <!-- Main transaction form. -->
+                    <article class="panel">
+                        <div class="panel-header">
+                            <h3>Add Transaction</h3>
+                            <span class="panel-note">Income or expense</span>
+                        </div>
+
+                        <div class="type-tabs" aria-label="Transaction type">
+                            <button class="type-tab active-income" id="incomeTab" type="button">Add Income</button>
+                            <button class="type-tab" id="expenseTab" type="button">Add Expense</button>
+                        </div>
+
+                        <form id="transactionForm">
+                            <input id="transactionType" type="hidden" value="income">
+
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="description">Description</label>
+                                    <input id="description" type="text" placeholder="Salary, food, transport..."
+                                        required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="amount">Amount</label>
+                                    <input id="amount" type="number" min="0" step="1" placeholder="0" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="incomeSource">Income source / wallet</label>
+                                    <select id="incomeSource" required></select>
+                                </div>
+
+                                <div class="field">
+                                    <label for="category">Category</label>
+                                    <select id="category" required>
+                                        <option value="Salary">Salary</option>
+                                        <option value="Freelance">Freelance</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Groceries">Groceries</option>
+                                        <option value="Transport">Transport</option>
+                                        <option value="Rent">Rent</option>
+                                        <option value="School">School</option>
+                                        <option value="Health">Health</option>
+                                        <option value="Family">Family</option>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="field">
+                                    <label for="date">Date</label>
+                                    <input id="date" type="date" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="account">Account</label>
+                                    <select id="account" required>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Mobile Money">Mobile Money</option>
+                                        <option value="Bank Account">Bank Account</option>
+                                        <option value="Savings Account">Savings Account</option>
+                                    </select>
+                                </div>
+
+                                <div class="field">
+                                    <label for="paymentMethod">Payment method</label>
+                                    <select id="paymentMethod" required>
+                                        <option value="Cash">Cash</option>
+                                        <option value="MTN Mobile Money">MTN Mobile Money</option>
+                                        <option value="Orange Money">Orange Money</option>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                        <option value="Card">Card</option>
+                                    </select>
+                                </div>
+
+                                <div class="field">
+                                    <label for="status">Status</label>
+                                    <select id="status" required>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Planned">Planned</option>
+                                    </select>
+                                </div>
+
+                                <div class="field full">
+                                    <label for="notes">Description / notes</label>
+                                    <textarea id="notes"
+                                        placeholder="Add extra details about this transaction"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <p class="message" id="transactionMessage"></p>
+                                <button class="btn btn-primary" type="submit">Save Transaction</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <!-- Income source manager. -->
+                    <aside class="panel">
+                        <div class="panel-header">
+                            <h3>Income Sources</h3>
+                            <span class="panel-note">Salary, business, freelance</span>
+                        </div>
+
+                        <form id="sourceForm">
+                            <div class="form-grid">
+                                <div class="field full">
+                                    <label for="sourceName">Source name</label>
+                                    <input id="sourceName" type="text" placeholder="Main Salary" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="sourceType">Source type</label>
+                                    <select id="sourceType" required>
+                                        <option value="Salary">Salary</option>
+                                        <option value="Freelance">Freelance</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Investment">Investment</option>
+                                        <option value="Allowance">Allowance</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="field">
+                                    <label for="expectedAmount">Expected amount</label>
+                                    <input id="expectedAmount" type="number" min="0" step="1" placeholder="0">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <p class="message" id="sourceMessage"></p>
+                                <button class="btn btn-primary" type="submit">Add Source</button>
+                            </div>
+                        </form>
+
+                        <div class="source-list" id="sourceList"></div>
+                    </aside>
+                </section>
+
+                <!-- Saved transaction history. -->
+                <section class="panel history-panel">
+                    <div class="panel-header">
+                        <h3>Transaction History</h3>
+                        <button class="btn btn-danger" id="clearTransactionsButton" type="button">Clear History</button>
+                    </div>
+
+                    <div class="table-wrap" id="tableWrap"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /*
+            Saved app preferences
+            --------------------------------------------------------
+            Theme can stay in the browser. Financial data comes from MySQL.
+        */
+        const savedTheme = localStorage.getItem("spendwise-theme");
+        let currency = "FCFA";
+        let username = "User";
+
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+
+        /*
+            Local data
+            --------------------------------------------------------
+            Loaded from the database for the logged-in user.
+        */
+        let incomeSources = [];
+        let transactions = [];
+
+        const sourceForm = document.querySelector("#sourceForm");
+        const sourceList = document.querySelector("#sourceList");
+        const incomeSourceSelect = document.querySelector("#incomeSource");
+        const sourceMessage = document.querySelector("#sourceMessage");
+        const transactionForm = document.querySelector("#transactionForm");
+        const transactionMessage = document.querySelector("#transactionMessage");
+        const transactionType = document.querySelector("#transactionType");
+        const incomeTab = document.querySelector("#incomeTab");
+        const expenseTab = document.querySelector("#expenseTab");
+        const tableWrap = document.querySelector("#tableWrap");
+
+        function applyUser(user) {
+            username = user.username || "User";
+            currency = user.currency || "FCFA";
+            document.body.classList.toggle("light-mode", user.theme === "light");
+            document.querySelector("#avatar").textContent = username.charAt(0).toUpperCase();
+            document.querySelectorAll(".currency-code").forEach((item) => {
+                item.textContent = currency;
+            });
+        }
+
+        async function apiRequest(action, payload = null) {
+            const options = payload
+                ? {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                }
+                : {};
+
+            const response = await fetch(`api.php?action=${action}`, options);
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return null;
+            }
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Database request failed.");
+            }
+
+            return data;
+        }
+
+        function applyData(data) {
+            applyUser(data.user);
+            incomeSources = data.incomeSources || [];
+            transactions = data.transactions || [];
+            renderSources();
+            renderTransactions();
+        }
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString("en");
+        }
+
+        /*
+            Render income source cards and source dropdown.
+        */
+        function renderSources() {
+            incomeSourceSelect.innerHTML = "";
+            sourceList.innerHTML = "";
+
+            incomeSources.forEach((source) => {
+                const option = document.createElement("option");
+                option.value = source.id;
+                option.textContent = `${source.name} - ${source.type}`;
+                incomeSourceSelect.appendChild(option);
+
+                const card = document.createElement("article");
+                card.className = "source-card";
+                card.innerHTML = `
+                    <strong>${source.name}</strong>
+                    <span>${source.type} | Expected: ${formatMoney(source.expectedAmount || 0)} ${currency}</span>
+                `;
+                sourceList.appendChild(card);
+            });
+        }
+
+        /*
+            Change the transaction type buttons.
+        */
+        function setTransactionType(type) {
+            transactionType.value = type;
+
+            incomeTab.classList.toggle("active-income", type === "income");
+            expenseTab.classList.toggle("active-expense", type === "expense");
+        }
+
+        incomeTab.addEventListener("click", () => setTransactionType("income"));
+        expenseTab.addEventListener("click", () => setTransactionType("expense"));
+
+        /*
+            Add a new income source.
+        */
+        sourceForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const name = document.querySelector("#sourceName").value.trim();
+            const type = document.querySelector("#sourceType").value;
+            const expectedAmount = Number(document.querySelector("#expectedAmount").value || 0);
+
+            const source = {
+                name,
+                type,
+                expectedAmount
+            };
+
+            try {
+                const data = await apiRequest("add_source", source);
+                if (!data) return;
+                applyData(data);
+                sourceForm.reset();
+                sourceMessage.textContent = "Income source added.";
+                sourceMessage.className = "message success";
+            } catch (error) {
+                sourceMessage.textContent = error.message;
+                sourceMessage.className = "message error";
+            }
+        });
+
+        /*
+            Add a transaction connected to a selected income source.
+        */
+        transactionForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const selectedSource = incomeSources.find((source) => String(source.id) === incomeSourceSelect.value);
+            const amount = Number(document.querySelector("#amount").value || 0);
+
+            if (!selectedSource) {
+                transactionMessage.textContent = "Select an income source before saving.";
+                transactionMessage.className = "message error";
+                return;
+            }
+
+            if (amount <= 0) {
+                transactionMessage.textContent = "Enter an amount greater than zero.";
+                transactionMessage.className = "message error";
+                return;
+            }
+
+            const transaction = {
+                type: transactionType.value,
+                description: document.querySelector("#description").value.trim(),
+                amount,
+                sourceId: selectedSource.id,
+                category: document.querySelector("#category").value,
+                date: document.querySelector("#date").value,
+                account: document.querySelector("#account").value,
+                paymentMethod: document.querySelector("#paymentMethod").value,
+                status: document.querySelector("#status").value,
+                notes: document.querySelector("#notes").value.trim()
+            };
+
+            try {
+                const data = await apiRequest("add_transaction", transaction);
+                if (!data) return;
+                applyData(data);
+                transactionForm.reset();
+                document.querySelector("#date").valueAsDate = new Date();
+                setTransactionType(transaction.type);
+
+                transactionMessage.textContent = "Transaction saved.";
+                transactionMessage.className = "message success";
+            } catch (error) {
+                transactionMessage.textContent = error.message;
+                transactionMessage.className = "message error";
+            }
+        });
+
+        /*
+            Render totals and transaction history.
+        */
+        function renderTransactions() {
+            const incomeTotal = transactions
+                .filter((item) => item.type === "income")
+                .reduce((total, item) => total + Number(item.amount), 0);
+
+            const expenseTotal = transactions
+                .filter((item) => item.type === "expense")
+                .reduce((total, item) => total + Number(item.amount), 0);
+
+            document.querySelector("#incomeTotal").textContent = formatMoney(incomeTotal);
+            document.querySelector("#expenseTotal").textContent = formatMoney(expenseTotal);
+            document.querySelector("#netTotal").textContent = formatMoney(incomeTotal - expenseTotal);
+            document.querySelector("#transactionCount").textContent = transactions.length;
+
+            if (transactions.length === 0) {
+                tableWrap.innerHTML = `<div class="empty-state">No transactions yet. Add your first income or expense above.</div>`;
+                return;
+            }
+
+            const rows = transactions.map((item) => `
+                <tr>
+                    <td>${item.date}</td>
+                    <td><span class="pill ${item.type}">${item.type}</span></td>
+                    <td>${item.description}</td>
+                    <td>${item.sourceName}</td>
+                    <td>${item.category}</td>
+                    <td>${item.account}</td>
+                    <td>${item.paymentMethod}</td>
+                    <td>${formatMoney(item.amount)} ${currency}</td>
+                    <td>${item.status}</td>
+                    <td>${item.notes || "-"}</td>
+                </tr>
+            `).join("");
+
+            tableWrap.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Income Source</th>
+                            <th>Category</th>
+                            <th>Account</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        /*
+            Utility buttons.
+        */
+        document.querySelector("#clearFormButton").addEventListener("click", () => {
+            transactionForm.reset();
+            document.querySelector("#date").valueAsDate = new Date();
+            setTransactionType("income");
+            transactionMessage.textContent = "";
+        });
+
+        document.querySelector("#clearTransactionsButton").addEventListener("click", async () => {
+            try {
+                const data = await apiRequest("clear_transactions", {});
+                if (!data) return;
+                applyData(data);
+            } catch (error) {
+                transactionMessage.textContent = error.message;
+                transactionMessage.className = "message error";
+            }
+        });
+
+        /*
+            Initial page setup.
+        */
+        document.querySelector("#date").valueAsDate = new Date();
+        apiRequest("bootstrap")
+            .then((data) => {
+                if (data) applyData(data);
+            })
+            .catch((error) => {
+                transactionMessage.textContent = error.message;
+                transactionMessage.className = "message error";
+            });
+    </script>
+</body>
+
+</html>
